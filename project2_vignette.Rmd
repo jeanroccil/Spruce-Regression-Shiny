@@ -1,0 +1,51 @@
+---
+title: "project2_vignette"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{project2_vignette}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(PROJECT2OCCIL)
+```
+# Introduction
+
+This vignette demonstrates the steps taken in Project 2 using the DOWSING and SPRUCE datasets to analyze regression assumptions and apply piecewise regression modeling with both static and interactive components.
+
+## Task 1-4: DOWSING Dataset
+
+```{r}
+# loading and previewing data
+dowsing <- read.csv("C:/Users/jeanr/Downloads/DOWSING.csv")  
+
+```
+
+```{r}
+mod_dowsing <- lm(PIPE ~ GUESS, data = dowsing)
+myciplot(mod_dowsing)
+
+```
+## 5-6: Piecewise Regression with SPRUCE
+
+```{r}
+coeff(10, 18, data = spruce.df)
+
+```
+
+```{r}
+myknot(x_k = 17, x = spruce.df$BHDiameter, y = spruce.df$Height)
+
+```
+
+## Task 7
+
+

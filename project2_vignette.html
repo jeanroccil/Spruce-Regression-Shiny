@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>project2_vignette</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">project2_vignette</h1>
+
+
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(PROJECT2OCCIL)</span></code></pre></div>
+<div id="introduction" class="section level1">
+<h1>Introduction</h1>
+<p>This vignette demonstrates the steps taken in Project 2 using the
+DOWSING and SPRUCE datasets to analyze regression assumptions and apply
+piecewise regression modeling with both static and interactive
+components.</p>
+<div id="task-1-4-dowsing-dataset" class="section level2">
+<h2>Task 1-4: DOWSING Dataset</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># loading and previewing data</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>dowsing <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;C:/Users/jeanr/Downloads/DOWSING.csv&quot;</span>)  </span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>mod_dowsing <span class="ot">&lt;-</span> <span class="fu">lm</span>(PIPE <span class="sc">~</span> GUESS, <span class="at">data =</span> dowsing)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">myciplot</span>(mod_dowsing)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<pre><code>#&gt; $CI_beta
+#&gt;                   lower      upper
+#&gt; (Intercept)  6.51647453 53.6309116
+#&gt; GUESS       -0.08427417  0.6999993
+#&gt; 
+#&gt; $CI_sigma2
+#&gt;     lower     upper 
+#&gt;  413.0982 1311.2678 
+#&gt; 
+#&gt; $beta_hat
+#&gt; (Intercept)       GUESS 
+#&gt;  30.0736931   0.3078625 
+#&gt; 
+#&gt; $sigma2_hat
+#&gt; [1] 677.5512
+#&gt; 
+#&gt; $fitted
+#&gt;        1        2        3        4        5        6        7        8 
+#&gt; 31.30514 56.85773 59.32064 52.85552 54.08697 50.08476 42.08033 53.16338 
+#&gt;        9       10       11       12       13       14       15       16 
+#&gt; 39.92529 60.85995 33.15232 42.38820 39.30957 44.54323 32.84446 59.32064 
+#&gt;       17       18       19       20       21       22       23       24 
+#&gt; 46.08255 34.99949 41.46461 42.38820 50.39262 47.92972 52.85552 50.08476 
+#&gt;       25       26 
+#&gt; 48.54545 45.15896 
+#&gt; 
+#&gt; $residuals
+#&gt;           1           2           3           4           5           6 
+#&gt; -27.3051433 -51.8577348 -29.3206352 -17.8555217 -18.0869718   7.9152413 
+#&gt;           7           8           9          10          11          12 
+#&gt;  -2.0803325  16.8366158  34.0747054  37.1400521 -26.1523186  -4.3881950 
+#&gt;          13          14          15          16          17          18 
+#&gt;   0.6904305   4.4567672  42.1555440  22.6793648 -41.0825456 -16.9994938 
+#&gt;          19          20          21          22          23          24 
+#&gt;  -8.4646074   2.6118050 -12.3926213   2.0702791  -0.8555217  12.9152413 
+#&gt;          25          26 
+#&gt;  23.4545540  49.8410421</code></pre>
+</div>
+<div id="piecewise-regression-with-spruce" class="section level2">
+<h2>5-6: Piecewise Regression with SPRUCE</h2>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">coeff</span>(<span class="dv">10</span>, <span class="dv">18</span>, <span class="at">data =</span> spruce.df)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="co">#&gt; (Intercept)  BHDiameter           X          X2 </span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt;   0.8389601   1.2346620  -0.5250279  -0.5275011</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">myknot</span>(<span class="at">x_k =</span> <span class="dv">17</span>, <span class="at">x =</span> spruce.df<span class="sc">$</span>BHDiameter, <span class="at">y =</span> spruce.df<span class="sc">$</span>Height)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="co">#&gt; [1] 0.7696315</span></span></code></pre></div>
+</div>
+<div id="task-7" class="section level2">
+<h2>Task 7</h2>
+</div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

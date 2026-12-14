@@ -1,0 +1,337 @@
+---
+title: "Project II"
+author: "Jean-Raymond Occil Jr."
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Tasks: DOWSING
+
+## Task 1
+
+```{r}
+# Read in the DOWSING dataset
+dowsing <- read.csv("C:/Users/jeanr/Downloads/DOWSING.csv")
+
+# Display the last 4 rows
+tail(dowsing, 4)
+
+```
+
+## Task 2
+
+```{r}
+# Linear model: PIPE ~ GUESS
+dowsing_lm <- lm(PIPE ~ GUESS, data = dowsing)
+
+# View model summary to extract equation
+summary(dowsing_lm)
+
+```
+```{r}
+library(ggplot2)
+
+ggplot(dowsing, aes(x = GUESS, y = PIPE)) +
+  geom_point(color = "blue") +
+  geom_smooth(method = "lm", se = TRUE, color = "blue") +
+  theme_minimal()
+
+```
+
+## Task 3
+
+### a. Analyze the residuals by creating the following plot:
+
+```{r}
+library(ggplot2)
+
+# Calculate fitted values and residuals
+dowsing$yhat <- fitted(dowsing_lm)
+dowsing$resid <- resid(dowsing_lm)
+
+# Residuals vs. Fitted plot
+ggplot(dowsing, aes(x = yhat, y = resid)) +
+  geom_point(color = "blue") +
+  geom_smooth(method = "loess", se = TRUE, color = "blue") +
+  labs(x = expression(hat(y)[i]), y = expression(r[i]), title = "Diagnostic plot") +
+  theme_minimal()
+
+```
+
+### b. Normality check
+
+```{r}
+
+library(s20x)
+s20x::normcheck(dowsing_lm)
+
+```
+
+### c. Conclusion
+
+Based on the plot, histogram, and the test, there is no evidence to suggest that the residuals deviate from normality. Therefore, the assumption of normality for the linear regression residuals appears to be satisfied. 
+
+### Task 4
+
+```{r}
+myciplot <- function(x, alpha = 0.05, f = 0.6) {
+  # Extract model elements
+  coefs <- coef(x)
+  resids <- residuals(x)
+  fitted_vals <- fitted(x)
+  n <- length(resids)
+  df <- n - length(coefs)
+  s2 <- sum(resids^2) / df
+  s <- sqrt(s2)
+
+  # Confidence intervals for beta0 and beta1
+  se <- sqrt(diag(vcov(x)))
+  t_crit <- qt(1 - alpha/2, df)
+  CI_beta <- cbind(
+    lower = coefs - t_crit * se,
+    upper = coefs + t_crit * se
+  )
+
+  # Confidence interval for sigma^2
+  chi_low <- qchisq(1 - alpha/2, df)
+  chi_high <- qchisq(alpha/2, df)
+  CI_sigma2 <- c(
+    lower = df * s2 / chi_low,
+    upper = df * s2 / chi_high
+  )
+
+  # Plot 1: Histogram with normal curve
+  hist(resids, freq = FALSE, main = "Distribution of the residuals",
+       col = heat.colors(6), xlab = "residuals")
+  curve(dnorm(x, mean = mean(resids), sd = sd(resids)), 
+        add = TRUE, col = "limegreen", lwd = 2)
+
+  # Plot 2: Residuals vs Fitted with lowess
+  plot(fitted_vals, resids, pch = 21, bg = "limegreen",
+       main = "Diagnostic Plot", xlab = "fitted", ylab = "residuals")
+  lines(lowess(fitted_vals, resids, f = f), col = "blue", lwd = 2)
+
+  # Return output as a named list
+  return(list(
+    CI_beta = CI_beta,
+    CI_sigma2 = CI_sigma2,
+    beta_hat = coefs,
+    sigma2_hat = s2,
+    fitted = fitted_vals,
+    residuals = resids
+  ))
+}
+
+```
+```{r}
+myciplot(x = dowsing_lm, alpha = 0.05, f = 0.6)
+
+```
+
+# Tasks: Piecewise Regression
+
+```{r}
+library(shiny)
+
+spruce.df <- read.csv("C:/Users/jeanr/Downloads/SPRUCE.csv")
+
+# UI
+ui <- fluidPage(
+  titlePanel("Piecewise Regression for Spruce Tree Data"),
+  
+  sidebarLayout(
+    sidebarPanel(
+      numericInput("xk", "Change Point 1 (xk):", value = 10, min = 5, max = 25),
+      numericInput("xk2", "Change Point 2 (xk2):", value = 18, min = 5, max = 30),
+      helpText("Adjust the two change points and see how the regression line changes.")
+    ),
+    
+    mainPanel(
+      plotOutput("piecePlot")
+    )
+  )
+)
+
+# Server
+server <- function(input, output) {
+  
+  # Model coefficient function
+  coeff <- function(xk, xk2) {
+    df <- within(spruce.df, {
+      X <- (BHDiameter - xk) * (BHDiameter > xk)
+      X2 <- (BHDiameter - xk2) * (BHDiameter > xk2)
+    })
+    lmp <- lm(Height ~ BHDiameter + X + X2, data = df)
+    coef(lmp)
+  }
+  
+  # Fitted line function
+  myf2 <- function(x, xk, xk2, coef) {
+    coef[1] +
+      coef[2]*x +
+      coef[3]*(x - xk)*(x > xk) +
+      coef[4]*(x - xk2)*(x > xk2)
+  }
+  
+  # Render the plot
+  output$piecePlot <- renderPlot({
+    cf <- coeff(input$xk, input$xk2)
+    
+    with(spruce.df, {
+      plot(BHDiameter, Height, 
+           pch = 21, bg = "green", 
+           cex = 1.5,
+           main = "Height vs BHDiameter with Piecewise Regression",
+           xlab = "BHDiameter", ylab = "Height")
+    })
+    
+    curve(myf2(x, input$xk, input$xk2, cf), 
+          add = TRUE, col = "blue", lwd = 2)
+  })
+}
+
+# Run the app
+shinyApp(ui = ui, server = server)
+```
+
+## Task 6
+
+```{r}
+myknot <- function(x_k, x, y) {
+  # Indicator transformation
+  X <- x
+  Z <- (x - x_k) * (x > x_k)
+  
+  # Fit the model with the "I(...)" term to treat it as numeric
+  model <- lm(y ~ X + I(Z))
+  
+  # Return R²
+  summary(model)$r.squared
+}
+
+```
+
+```{r}
+diam <- spruce.df$BHDiameter
+height <- spruce.df$Height
+nvalues <- 1000
+
+x <- seq(min(diam), max(diam), length = nvalues)
+y <- numeric(nvalues)
+
+for (i in 1:nvalues) {
+  y[i] <- myknot(x[i], x = diam, y = height)
+}
+
+```
+
+```{r}
+nmax <- which.max(y)
+plot(x, y, type = "l", lwd = 1.2, col = "red", 
+     xlab = "x_k (Change Point)", ylab = expression(R^2), 
+     main = expression(paste("Optimal Knot Point for Maximizing ", R^2)))
+abline(v = x[nmax], lwd = 3, col = "blue")
+
+```
+
+## Task 7
+
+```{r}
+library(shiny)
+
+# Load data
+spruce.df <- read.csv("C:/Users/jeanr/Downloads/SPRUCE.csv")
+
+# R2 evaluation function
+get_r2 <- function(x_k, x, y) {
+  Z <- (x - x_k) * (x > x_k)
+  mod <- lm(y ~ x + I(Z))
+  summary(mod)$r.squared
+}
+
+# UI
+ui <- fluidPage(
+  titlePanel("Spruce Piecewise Regression with One Knot"),
+  
+  sidebarLayout(
+    sidebarPanel(
+      sliderInput("knot", "Choose knot (x_k):", 
+                  min = min(spruce.df$BHDiameter), 
+                  max = max(spruce.df$BHDiameter), 
+                  value = 17, step = 0.1),
+      helpText("Observe model and R² changes with different knot positions.")
+    ),
+    
+    mainPanel(
+      plotOutput("regressionPlot"),
+      plotOutput("r2Plot")
+    )
+  )
+)
+
+# Server
+server <- function(input, output) {
+  
+  # Calculate R2 vs knot across range
+  knot_vals <- reactive({
+    x_seq <- seq(min(spruce.df$BHDiameter), max(spruce.df$BHDiameter), length = 200)
+    r2_vals <- sapply(x_seq, function(k) get_r2(k, spruce.df$BHDiameter, spruce.df$Height))
+    list(x = x_seq, r2 = r2_vals)
+  })
+  
+  # Optimal knot
+  best_knot <- reactive({
+    kv <- knot_vals()
+    kv$x[which.max(kv$r2)]
+  })
+  
+  # Piecewise fit function
+  piecewise_fit <- reactive({
+    df <- within(spruce.df, {
+      Z <- (BHDiameter - input$knot) * (BHDiameter > input$knot)
+    })
+    lm(Height ~ BHDiameter + Z, data = df)
+  })
+  
+  # Plot 1: regression with fitted line
+  output$regressionPlot <- renderPlot({
+    mod <- piecewise_fit()
+    preds <- predict(mod)
+    
+    plot(spruce.df$BHDiameter, spruce.df$Height, pch = 19, col = "black",
+         xlab = "BHDiameter", ylab = "Height", main = "Piecewise Regression")
+    lines(spruce.df$BHDiameter[order(spruce.df$BHDiameter)], 
+          preds[order(spruce.df$BHDiameter)], col = "blue", lwd = 2)
+    
+    # Global max (green)
+    points(best_knot(), spruce.df$Height[which.min(abs(spruce.df$BHDiameter - best_knot()))],
+           col = "green", pch = 19, cex = 1.5)
+    
+    # Current knot (purple)
+    points(input$knot, spruce.df$Height[which.min(abs(spruce.df$BHDiameter - input$knot))],
+           col = "purple", pch = 19, cex = 1.5)
+    
+    r2_val <- get_r2(input$knot, spruce.df$BHDiameter, spruce.df$Height)
+    text(x = input$knot, y = min(spruce.df$Height) + 1, 
+         labels = paste0("R² = ", round(r2_val, 4)), pos = 4)
+  })
+  
+  # Plot 2: R² vs x_k
+  output$r2Plot <- renderPlot({
+    kv <- knot_vals()
+    plot(kv$x, kv$r2, type = "l", lwd = 2, col = "darkblue",
+         xlab = "Knot (x_k)", ylab = expression(R^2), main = "R² vs Knot Position")
+    abline(v = best_knot(), col = "green", lwd = 2)
+    abline(v = input$knot, col = "purple", lwd = 2)
+  })
+}
+
+# Launch the app
+shinyApp(ui = ui, server = server)
+
+```
+
